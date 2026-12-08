@@ -75,7 +75,8 @@ const METRICS = [
   {id:"m2", name:"新品詢價與樣品申請件數", unit:"件／週", target:8, red:4, higherBetter:true},
   {id:"m3", name:"原料未到位而排不上產的訂單數", unit:"張", target:0, red:2, higherBetter:false}
 ];
-const APP_VERSION = "2";
+const WORKBENCH_URL = "https://script.google.com/macros/s/AKfycbz24qMswcU_LI4ToOrJdnfl-meT8CDFG1IYfOmOBFfQeMj0vcO4bfhnMgmJqWhcoZkR/exec";
+const APP_VERSION = "3";
 /* ========================================== */
 </script>
 
@@ -92,6 +93,7 @@ const APP_VERSION = "2";
 <nav>
   <button id="tabBoard" type="button" class="on">看板</button>
   <button id="tabInput" type="button">回報數字</button>
+  <button id="tabWork" type="button">工作台</button>
 </nav>
 
 <main>
@@ -109,6 +111,11 @@ const APP_VERSION = "2";
     <button class="primary" id="fSend" type="button">送出</button>
     <div class="note" id="fNote"></div>
     <div class="msg" id="fMsg"></div>
+  </section>
+  <section id="viewWork" style="display:none">
+    <a class="primary" id="wOpen" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:0 0 10px;color:#fff;background:#245a91;border-radius:12px;padding:14px;font-size:18px;font-weight:800">在新分頁開啟每日工作台</a>
+    <iframe id="wFrame" title="每日工作台" style="width:100%;height:78vh;border:1px solid #d5deec;border-radius:12px;background:#fff"></iframe>
+    <div class="note">若上方空白或無法顯示，請按「在新分頁開啟每日工作台」。</div>
   </section>
 </main>
 
@@ -303,12 +310,19 @@ const APP_VERSION = "2";
     view = v;
     document.getElementById("viewBoard").style.display = v === "board" ? "" : "none";
     document.getElementById("viewInput").style.display = v === "input" ? "" : "none";
+    document.getElementById("viewWork").style.display = v === "work" ? "" : "none";
+    document.getElementById("tabWork").className = v === "work" ? "on" : "";
+    if (v === "work"){
+      var fr = document.getElementById("wFrame");
+      if (!fr.getAttribute("src")) fr.setAttribute("src", WORKBENCH_URL);
+      document.getElementById("wOpen").href = WORKBENCH_URL;
+    }
     document.getElementById("tabBoard").className = v === "board" ? "on" : "";
     document.getElementById("tabInput").className = v === "input" ? "on" : "";
     if (push){
       try {
         var u = new URL(location.href); u.searchParams.delete("view");
-        if (v === "input") u.searchParams.set("view","input");
+        if (v === "input" || v === "work") u.searchParams.set("view", v);
         history.replaceState(null,"",u.toString());
       } catch(e){}
     }
@@ -383,6 +397,7 @@ const APP_VERSION = "2";
 
     document.getElementById("tabBoard").onclick = function(){ setView("board", true); };
     document.getElementById("tabInput").onclick = function(){ setView("input", true); };
+    document.getElementById("tabWork").onclick = function(){ setView("work", true); };
     document.getElementById("fSend").onclick = submit;
     document.getElementById("qrBtn").onclick = function(){ qrTab = 1; renderQR(); document.getElementById("qrPanel").className = "show"; };
     document.getElementById("qrClose").onclick = function(){ document.getElementById("qrPanel").className = ""; };
@@ -391,7 +406,7 @@ const APP_VERSION = "2";
     makeTouchIcon();
 
     var q = ""; try { q = new URL(location.href).searchParams.get("view") || ""; } catch(e){}
-    setView(q === "input" ? "input" : "board", false);
+    setView(q === "input" || q === "work" ? q : "board", false);
 
     function go(){
       loadLocal(); lastUpdate = new Date(); renderAll();
