@@ -13,20 +13,21 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#eef2f8;color:#14233f;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
-body{padding-bottom:84px;min-height:100vh}
-header{background:#0b2a5b;color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:5}
+body{padding-bottom:24px;min-height:100vh}
+header{background:#eef2f8;color:#1f3d63;padding:16px 16px 8px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:19px;margin:0;line-height:1.3}
-.sub{font-size:13px;opacity:.85;margin-top:3px}
-#qrBtn{background:#fff;color:#0b2a5b;border:0;border-radius:10px;font-weight:700;font-size:16px;padding:9px 16px;min-width:64px}
-#modebar{font-size:15px;padding:10px 16px;line-height:1.5;font-weight:600}
+h1{font-size:24px;margin:0;line-height:1.3;color:#1f3d63}
+h1 small{font-size:14px;font-weight:500;color:#5a6b85;margin-left:6px}
+.sub{font-size:14px;color:#5a6b85;margin-top:3px}
+#qrBtn{background:#fff;color:#245a91;border:1.5px solid #245a91;border-radius:10px;font-weight:700;font-size:16px;padding:9px 18px;min-width:64px}
+#modebar{font-size:15px;padding:10px 16px;line-height:1.5;font-weight:600;margin:0 14px;border-radius:12px}
 .m-local{background:#fff3cd;color:#6b4e00}
 .m-web{background:#dbeafe;color:#103c7a}
 .m-cloud{background:#d9f3e0;color:#0f5a27}
 .m-load{background:#e5e7eb;color:#333}
 main{padding:14px;max-width:560px;margin:0 auto}
 .summary{font-size:22px;font-weight:800;margin:4px 2px 14px}
-.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(11,42,91,.1)}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(31,61,99,.08)}
 .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .cname{font-size:18px;font-weight:700;line-height:1.35}
 .light{flex:none;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700}
@@ -42,14 +43,14 @@ svg.spark{width:100%;height:auto;margin-top:8px;display:block}
 .legend{font-size:12px;color:#6b7a93;margin-top:2px}
 label{display:block;font-size:17px;font-weight:700;margin:16px 0 6px}
 select,input[type=number],input[type=text]{width:100%;font-size:20px;padding:13px;border:2px solid #b9c5db;border-radius:12px;background:#fff;color:#14233f}
-button.primary{width:100%;margin-top:20px;font-size:21px;font-weight:800;color:#fff;background:#0b2a5b;border:0;border-radius:14px;padding:16px}
+button.primary{width:100%;margin-top:20px;font-size:21px;font-weight:800;color:#fff;background:#245a91;border:0;border-radius:12px;padding:16px}
 button.primary:disabled{opacity:.6}
 .note{font-size:15px;color:#4a5a75;margin-top:10px;line-height:1.6}
 .msg{font-size:17px;font-weight:700;margin-top:14px;line-height:1.5}
 .ok{color:#0f5a27}.err{color:#b3261e}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #c9d3e5;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;border:0;background:none;font-size:17px;font-weight:700;padding:16px 0;color:#6b7a93}
-nav button.on{color:#0b2a5b;border-top:4px solid #0b2a5b;padding-top:12px}
+nav{display:flex;gap:8px;margin:12px 14px 0;border-bottom:2px solid #d5deec;position:sticky;top:0;background:#eef2f8;z-index:6}
+nav button{border:0;background:none;font-size:18px;font-weight:700;padding:12px 14px;color:#6b7a93;margin-bottom:-2px;border-bottom:3px solid transparent}
+nav button.on{color:#245a91;border-bottom-color:#245a91}
 #qrPanel{position:fixed;inset:0;background:rgba(10,20,45,.6);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 #qrPanel.show{display:flex}
 .qrbox{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:380px;text-align:center}
@@ -74,7 +75,7 @@ const METRICS = [
   {id:"m2", name:"新品詢價與樣品申請件數", unit:"件／週", target:8, red:4, higherBetter:true},
   {id:"m3", name:"原料未到位而排不上產的訂單數", unit:"張", target:0, red:2, higherBetter:false}
 ];
-const APP_VERSION = "1";
+const APP_VERSION = "2";
 /* ========================================== */
 </script>
 
@@ -88,6 +89,10 @@ const APP_VERSION = "1";
   </div>
 </header>
 <div id="modebar" class="m-load">讀取中…</div>
+<nav>
+  <button id="tabBoard" type="button" class="on">看板</button>
+  <button id="tabInput" type="button">回報數字</button>
+</nav>
 
 <main>
   <section id="viewBoard">
@@ -106,11 +111,6 @@ const APP_VERSION = "1";
     <div class="msg" id="fMsg"></div>
   </section>
 </main>
-
-<nav>
-  <button id="tabBoard" type="button" class="on">看板</button>
-  <button id="tabInput" type="button">回報數字</button>
-</nav>
 
 <div id="qrPanel">
   <div class="qrbox">
@@ -239,9 +239,9 @@ const APP_VERSION = "1";
     note.textContent = mode === "cloud" ? "數字會存進雲端資料庫，大家都看得到。" : "數字只會存在這支手機（還沒接雲端），別人看不到。";
   }
   function renderHead(){
-    document.getElementById("title").textContent = COMPANY + " 經營看板";
+    document.getElementById("title").innerHTML = '每日工作台<small>V' + esc(APP_VERSION) + '</small>';
     var t = lastUpdate ? (pad(lastUpdate.getMonth()+1)+"/"+pad(lastUpdate.getDate())+" "+pad(lastUpdate.getHours())+":"+pad(lastUpdate.getMinutes())+":"+pad(lastUpdate.getSeconds())) : "—";
-    document.getElementById("sub").textContent = "更新時間 " + t + "　第 " + APP_VERSION + " 版";
+    document.getElementById("sub").textContent = COMPANY + "　更新時間 " + t + "　第 " + APP_VERSION + " 版";
   }
   function renderAll(){ renderHead(); renderMode(); renderBoard(); }
 
@@ -374,7 +374,7 @@ const APP_VERSION = "1";
 
   /* ---------- 啟動 ---------- */
   function start(){
-    document.title = COMPANY + " 經營看板";
+    document.title = "每日工作台 " + COMPANY;
     var sel = document.getElementById("fMetric");
     sel.innerHTML = METRICS.map(function(m){ return '<option value="'+m.id+'">'+esc(m.name)+'</option>'; }).join("");
     function unit(){ var m = METRICS.filter(function(x){ return x.id === sel.value; })[0]; document.getElementById("fUnit").textContent = "（" + m.unit + "）"; }
